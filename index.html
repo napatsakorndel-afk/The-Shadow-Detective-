@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Shadow Detective - แฟ้มลับจับเงาใจ</title>
+    <meta name="description" content="แบบทดสอบจิตวิทยาในรูปแบบสวมบทบาทนักสืบ สำรวจคฤหาสน์แห่งความทรงจำเพื่อเผชิญหน้าและโอบกอดเงามืด (Shadow) ในจิตใจของคุณ">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Canvas for Floating Dust Particles -->
+    <canvas id="dust-canvas"></canvas>
+
+    <!-- Flashlight Spotlight Overlay -->
+    <div class="flashlight-overlay" id="flashlight-overlay"></div>
+
+    <!-- Control Bar (Top-Right) -->
+    <div class="control-bar">
+        <!-- Sound Toggle Button -->
+        <button id="sound-btn" class="icon-btn" title="เปิด/ปิดเสียง">
+            <svg id="sound-on-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg id="sound-off-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+        </button>
+        <!-- Restart Button -->
+        <button id="restart-btn" class="icon-btn" title="เริ่มสืบคดีใหม่" style="display: none;">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Main Screens Container -->
+    <div class="screen-container">
+        
+        <!-- 1. INTRO SCREEN: DETECTIVE DESK -->
+        <section id="intro-screen" class="screen active">
+            <div class="intro-desk">
+                <h1 class="desk-title">The Shadow Detective</h1>
+                <h2 class="desk-subtitle">แฟ้มลับจับเงาใจ</h2>
+                
+                <!-- 3D Folder Element -->
+                <div id="dossier" class="dossier-wrapper">
+                    <!-- Front Folder Cover -->
+                    <div class="dossier-cover">
+                        <div class="dossier-stamp">CONFIDENTIAL</div>
+                        <div class="dossier-badge">
+                            <span>THE SHADOW CASE</span>
+                            <span>แฟ้มคดี: คฤหาสน์ความทรงจำ</span>
+                        </div>
+                        <div class="dossier-footer">
+                            คลิกเพื่อเปิดแฟ้มข้อมูล
+                        </div>
+                    </div>
+                    <!-- Inside Folder Content (Disclaimers removed from here to prevent overflow) -->
+                    <div class="dossier-inside">
+                        <h3>ระบุตัวตนผู้สืบคดี</h3>
+                        
+                        <!-- Important instructions box about choosing fears -->
+                        <div style="color: #6a4d22; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; background: rgba(223, 183, 108, 0.16); padding: 8px 10px; border-radius: 6px; border-left: 3px solid #b38b43; line-height: 1.45; text-align: left;">
+                            ⚠️ กติกาสำคัญ: ตลอดการสืบคดีนี้ ขอให้คุณเลือกคำตอบที่ตรงกับ "ความกลัว ความกังวล หรือความรู้สึกอึดอัดใจที่สุด" ในใจคุณจริงๆ เพื่อให้ผลลัพธ์ดึงเอาตัวตนเงามืดของคุณออกมาได้อย่างแม่นยำ
+                        </div>
+                        
+                        <div class="detective-input-group">
+                            <label for="detective-name">ชื่อรหัส/นามปากกานักสืบ</label>
+                            <input type="text" id="detective-name" class="detective-input" placeholder="พิมพ์ชื่อของคุณ..." maxlength="20" autocomplete="off">
+                        </div>
+                        
+                        <button id="start-investigation-btn" class="gold-btn">เริ่มไขปริศนา</button>
+                    </div>
+                </div>
+
+                <!-- Academic References & Disclaimer Block (Moved OUTSIDE folder to prevent overflow) -->
+                <div style="width: 100%; max-width: 290px; margin: 15px auto 10px auto; padding: 12px 15px; background: rgba(15, 19, 34, 0.65); border: 1px solid rgba(223, 183, 108, 0.2); border-radius: 8px; text-align: left; font-size: 0.72rem; color: var(--text-light); line-height: 1.45; backdrop-filter: blur(8px); box-shadow: 0 4px 15px rgba(0,0,0,0.45);">
+                    <strong style="color: var(--gold-primary);">📚 ทฤษฎีอ้างอิง:</strong> วิเคราะห์ตามหลักทฤษฎีจิตวิเคราะห์ <em>Shadow (เงามืดในตนเอง)</em> ของ <strong>Carl Jung</strong> และ <em>The 5 Primary Fears (ความกลัวพื้นฐาน 5 ประการ)</em> ของ <strong>Karl Albrecht</strong>
+                    <br><br>
+                    <strong style="color: var(--gold-primary);">⚠️ คำชี้แจง:</strong> แบบทดสอบนี้จัดทำขึ้นเพื่อส่งเสริมการสะท้อนตัวตนเบื้องต้นเชิงบทบาทสมมติเท่านั้น ผลลัพธ์อาจมีข้อผิดพลาดได้ โปรดใช้วิจารณญาณในการพิจารณาและโอบกอดตนเอง
+                </div>
+
+                <!-- Footer Credit -->
+                <div style="margin-top: 15px; font-family: var(--font-body); font-size: 0.75rem; color: var(--text-muted); letter-spacing: 1px; text-shadow: 0 1px 4px rgba(0,0,0,0.5);">
+                    Designed & Developed by <strong>Dell Napatsakorn Klinfueang</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INVESTIGATION SCREEN: NOTEBOOK -->
+        <section id="investigation-screen" class="screen">
+            <div class="investigation-board">
+                <div class="investigation-header">
+                    <div class="case-status">
+                        <div class="case-dot"></div>
+                        <span id="case-stage-title" class="case-stage-name">สำรวจห้องโถง</span>
+                    </div>
+                    <span id="progress-indicator" class="progress-counter">หลักฐานชิ้นที่ 1 / 7</span>
+                </div>
+
+                <!-- Gold Warning Reminder Bar (Always visible during questions) -->
+                <div id="fear-reminder-bar" style="background: rgba(223, 183, 108, 0.08); border-left: 3px solid #dfb76c; border-radius: 4px; padding: 10px 14px; margin-bottom: 20px; font-size: 0.85rem; color: #f6eacf; display: flex; align-items: center; gap: 8px; line-height: 1.4;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="#dfb76c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span>จงเลือกตัวเลือกที่สะท้อน <strong>"ความกลัวหรือสิ่งที่ทำให้รู้สึกอึดอัดใจที่สุด"</strong> ในใจคุณ</span>
+                </div>
+                
+                <!-- Room narrative descriptions -->
+                <div class="room-narrative" id="room-narrative-box">
+                    <em id="room-number-tag">คฤหาสน์แห่งความทรงจำ: จุดเริ่มต้นของคดี (Q1)</em>
+                    <span id="room-description-text">คุณยืนอยู่หน้าประตูทางเข้าคฤหาสน์แห่งความทรงจำ สายฝนโปรยปรายลงมาในความมืด...</span>
+                </div>
+
+                <!-- Psychology Question -->
+                <h3 class="room-question" id="room-question-text">คุณจะเลือกเปิดแฟ้มคดีเก่าเล่มใดที่สะท้อนปมปัญหาในส่วนลึกของหัวใจคุณ?</h3>
+
+                <!-- Choices Container -->
+                <div class="choices-list" id="choices-container">
+                    <!-- Dynamically Generated Choices -->
+                </div>
+
+                <!-- Footer Credit -->
+                <div style="margin-top: 40px; text-align: center; font-family: var(--font-body); font-size: 0.72rem; color: var(--text-muted); letter-spacing: 1px;">
+                    Designed & Developed by <strong>Dell Napatsakorn Klinfueang</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. RESULT SCREEN: THE RESOLUTION -->
+        <section id="result-screen" class="screen">
+            <div class="result-board">
+                <div class="result-title-group">
+                    <span class="result-subtitle">การสืบสวนเสร็จสิ้นแล้ว</span>
+                    <h2 class="result-shadow-name" id="result-shadow-title">The Perfectionist's Shadow</h2>
+                    <div class="result-detective-name">แฟ้มลับแห่งตัวตนของ: <strong id="result-detective-alias" class="gold-text">ผู้สืบคดี</strong></div>
+                </div>
+
+                <div class="result-content-grid">
+                    <!-- Text details of result type -->
+                    <div class="result-details">
+                        <div class="info-card">
+                            <h4>
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                รากฐานของความกลัว (Core Fear)
+                            </h4>
+                            <p id="result-fear-root">กลัวความล้มเหลว สูญเสียตัวตน และการไม่ดีพอ (Ego-death)</p>
+                        </div>
+                        
+                        <div class="info-card">
+                            <h4>
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+                                พฤติกรรมของเงา (Shadow Behavior)
+                            </h4>
+                            <p id="result-shadow-behavior">กดดันตัวเองอย่างหนัก วิจารณ์ตัวเองอย่างรุนแรง หรือผัดวันประกันพรุ่งเพราะกลัวผลลัพธ์ไม่สมบูรณ์แบบ</p>
+                        </div>
+
+                        <div class="info-card">
+                            <h4>
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+                                การโอบกอดเงามืด (Embracing the Shadow)
+                            </h4>
+                            <p id="result-embrace-shadow">เงามืดตัวนี้ทำไปเพื่อปกป้องคุณจากการวิจารณ์ภายนอก มันคือตัวแทนของความมุ่งมั่นและความต้องการเป็นคนที่ดีที่สุด</p>
+                        </div>
+
+                        <div class="info-card">
+                            <h4>
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                แสงสว่างและการเยียวยา (Healing & Light)
+                            </h4>
+                            <p id="result-healing-light">อนุญาตให้ตนเองเป็นมนุษย์ที่สร้างความผิดพลาดได้ "เสร็จสมบูรณ์ ดีกว่าสมบูรณ์แบบ" เรียนรู้ที่จะก้าวเดินต่ออย่างงดงาม</p>
+                        </div>
+                    </div>
+
+                    <!-- Canvas share card and download button -->
+                    <div class="card-preview-area">
+                        <div class="manifesto-quote-box">
+                            <div class="manifesto-label">Personal Manifesto</div>
+                            <p id="result-manifesto-quote" class="manifesto-text">"ฉันมีคุณค่าในตัวเองเสมอ แม้ในวันที่ฉันทำผิดพลาดหรือไม่ได้เป็นที่หนึ่งก็ตาม"</p>
+                        </div>
+
+                        <div class="canvas-container">
+                            <canvas id="manifesto-canvas" width="600" height="800"></canvas>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button id="download-btn" class="gold-btn action-btn">ดาวน์โหลดการ์ด</button>
+                            <button id="retry-btn" class="gold-btn action-btn secondary">สืบสวนใหม่</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Academic References & Disclaimer Footer (Results Screen) -->
+                <div style="margin-top: 15px; padding: 12px 18px; background: rgba(15, 19, 34, 0.65); border: 1px dashed rgba(223, 183, 108, 0.2); border-radius: 6px; text-align: center; font-family: var(--font-body); font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; width: 100%;">
+                    <strong>ทฤษฎีแกนหลัก:</strong> Carl Jung's Analytical Psychology (Shadow) & Karl Albrecht's 5 Primary Fears
+                    <br>
+                    <span style="font-size: 0.72rem; color: rgba(136, 147, 167, 0.85);">
+                        *คำเตือน: แบบประเมินทางจิตวิทยานี้ใช้เพื่อการสวมบทบาทและส่งเสริมการทำความเข้าใจตนเองเบื้องต้นเท่านั้น ผลลัพธ์อาจมีข้อผิดพลาดคลาดเคลื่อนได้ โปรดใช้วิจารณญาณในการพิจารณา*
+                    </span>
+                </div>
+
+                <!-- Footer Credit -->
+                <div style="margin-top: 20px; margin-bottom: 20px; text-align: center; font-family: var(--font-body); font-size: 0.75rem; color: var(--text-muted); letter-spacing: 1px; width: 100%;">
+                    Designed & Developed by <strong>Dell Napatsakorn Klinfueang</strong>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts Loading -->
+    <script src="audio.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
